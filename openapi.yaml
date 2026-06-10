@@ -1,0 +1,280 @@
+openapi: 3.0.3
+info:
+  title: Social Commerce Marketplace API (Final Compliant)
+  version: 3.1.0
+
+servers:
+  - url: http://localhost:8000/api
+
+tags:
+  - name: Auth
+  - name: User
+  - name: Product
+  - name: Cart
+  - name: Checkout
+  - name: Order
+  - name: Transaction
+  - name: Seller
+  - name: Admin
+  - name: Review
+  - name: Chat
+  - name: Voucher
+  - name: History
+
+components:
+  securitySchemes:
+    SanctumBearer:
+      type: http
+      scheme: bearer
+
+  schemas:
+
+    ApiResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        data: { nullable: true }
+
+    OrderStatus:
+      type: string
+      enum: [pending, processed, shipped, completed]
+
+    ReviewSchema:
+      type: object
+      properties:
+        product_id: { type: integer }
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment: { type: string }
+
+    ChatMessage:
+      type: object
+      properties:
+        sender_id: { type: integer }
+        receiver_id: { type: integer }
+        message: { type: string }
+        created_at: { type: string }
+
+security:
+  - SanctumBearer: []
+
+paths:
+
+# ================= AUTH =================
+  /auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Register user
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Login user
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout user
+
+# ================= USER =================
+  /user:
+    get:
+      tags: [User]
+      summary: Get profile
+    put:
+      tags: [User]
+      summary: Update profile
+
+  /user/password:
+    put:
+      tags: [User]
+      summary: Change password
+
+# ================= PRODUCT =================
+  /products:
+    get:
+      tags: [Product]
+      summary: List & search products
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer }
+        - in: query
+          name: limit
+          schema: { type: integer }
+
+    post:
+      tags: [Product]
+      summary: Create product (seller)
+
+  /products/{id}:
+    get:
+      tags: [Product]
+      summary: Product detail
+    put:
+      tags: [Product]
+      summary: Update product
+    delete:
+      tags: [Product]
+      summary: Delete product
+
+# ================= CART =================
+  /cart:
+    get:
+      tags: [Cart]
+      summary: Get cart
+    post:
+      tags: [Cart]
+      summary: Add to cart
+
+  /cart/{id}:
+    put:
+      tags: [Cart]
+      summary: Update quantity
+    delete:
+      tags: [Cart]
+      summary: Remove item
+
+# ================= CHECKOUT =================
+  /checkout:
+    post:
+      tags: [Checkout]
+      summary: Checkout with voucher
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                voucher_code: { type: string }
+
+# ================= ORDER =================
+  /orders:
+    get:
+      tags: [Order]
+      summary: Buyer order list
+
+  /orders/{id}:
+    get:
+      tags: [Order]
+      summary: Order detail
+
+  /orders/{id}/status:
+    put:
+      tags: [Order]
+      summary: Update order status
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                status:
+                  $ref: '#/components/schemas/OrderStatus'
+
+  /orders/{id}/tracking:
+    get:
+      tags: [Order]
+      summary: Get order tracking progress
+
+# ================= TRANSACTION =================
+  /transactions:
+    get:
+      tags: [Transaction]
+      summary: Get transaction list
+
+# ================= SELLER =================
+  /seller/orders:
+    get:
+      tags: [Seller]
+      summary: Seller order list
+
+  /seller/products:
+    get:
+      tags: [Seller]
+      summary: Seller product list
+
+  /seller/history:
+    get:
+      tags: [Seller]
+      summary: Seller sales history
+
+# ================= HISTORY =================
+  /history:
+    get:
+      tags: [History]
+      summary: Buyer transaction history
+
+# ================= REVIEW =================
+  /reviews:
+    post:
+      tags: [Review]
+      summary: Create review
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewSchema'
+
+  /products/{id}/reviews:
+    get:
+      tags: [Review]
+      summary: Get product reviews
+
+# ================= CHAT =================
+  /chats:
+    get:
+      tags: [Chat]
+      summary: List conversations
+    post:
+      tags: [Chat]
+      summary: Send message
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatMessage'
+
+  /chats/{user_id}:
+    get:
+      tags: [Chat]
+      summary: Chat detail
+
+# ================= VOUCHER =================
+  /vouchers:
+    get:
+      tags: [Voucher]
+      summary: Get vouchers
+
+  /vouchers/validate:
+    post:
+      tags: [Voucher]
+      summary: Validate voucher
+
+# ================= ADMIN =================
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: Dashboard stats
+
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: Manage users
+
+  /admin/products:
+    get:
+      tags: [Admin]
+      summary: Monitor products
+
+  /admin/orders:
+    get:
+      tags: [Admin]
+      summary: Monitor transactions
